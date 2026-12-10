@@ -344,7 +344,7 @@ summary { color: var(--ink); font-weight: 680 }
           <p><strong>智能体与 AI 应用</strong>　具备从场景梳理到开发落地的经验。基于书籍文稿构建知识问答并结合语音合成，也开发过业务排障和客户端稳定性分析智能体，探索大模型在定位、修复与验证中的应用。</p>
           <p><strong>架构与线上问题</strong>　具备 Android 与 Flutter 混合架构治理经验，处理过跨模块状态、路由及业务状态机。结合 APM、堆栈和日志优化启动、首页、阅读器与播放器，并追踪跨端问题。</p>
           <p><strong>协作与交付</strong>　参与客户端与服务端接口设计、联调和修复验证。使用 AI 工具辅助代码分析、编码和排障，并结合代码审查与测试验证结果。</p>
-          <p><strong>项目贡献</strong>　在闪退修复 Agent 中，提出按 Jenkins 构建定位故障代码、对照 release 判断问题，以及通过 GitLab MR 交由负责人评审的方案。</p>
+          <p><strong>项目贡献</strong>　独立完成客户端闪退与卡顿修复 Agent，负责从异常采集、版本定位、问题判断到候选修复和评审交付的完整链路。</p>
         </details>
         <div class="project-selector">
           <h2>项目案例</h2>
@@ -499,7 +499,7 @@ summary { color: var(--ink); font-weight: 680 }
           <dl class="submission-grid">
             <div><dt>业务场景</dt><dd>为客户端团队处理线上闪退与卡顿，定位故障版本，评估目标分支是否仍受影响。</dd></div>
             <div><dt>用户或调用规模</dt><dd>监控 Android、iOS、鸿蒙三端的闪退与卡顿，主要由 4 位客户端同事使用。</dd></div>
-            <div><dt>本人负责 · 架构方案</dt><dd>提出版本与符号映射、目标 release 问题判定、生成修复并提 MR 的方案，代码借助 AI 实现。</dd></div>
+            <div><dt>本人负责 · 独立开发</dt><dd>独立完成客户端闪退与卡顿修复 Agent，设计并实现版本与符号映射、目标 release 问题判定、候选修复和 MR 提交，代码开发中使用 AI 辅助。</dd></div>
             <div><dt>Harness · 任务执行思路</dt><dd>将采集异常、匹配构建、核对代码和提交 MR 拆成阶段，记录每步输入与结果；工具失败时保留错误，避免把任务误判为完成。本人实际参与范围待确认。</dd></div>
             <div><dt>部署 · 运行方式</dt><dd>通过定时任务触发异常采集，配置友盟、Jenkins、GitLab 和飞书的访问凭据，并查看任务日志。具体运行环境与本人实际负责部分待确认。</dd></div>
           </dl>
