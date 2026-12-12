@@ -319,7 +319,6 @@ summary { color: var(--ink); font-weight: 680 }
 .submission-grid dd { color: #4a5873; margin: 4px 0 0; line-height: 1.65 }
 @media (max-width: 600px) { .submission-grid { grid-template-columns: 1fr } .submission-card { padding: 17px } }
 
-.project-intro .project-scale { display: inline-block; margin-top: 12px; padding: 5px 10px; border-radius: 7px; background: #e8f1fa; color: #29477e; font-size: 14px; font-weight: 700 }
 
 .console textarea { width: 100%; resize: vertical; min-height: 75px; border: 1px solid #4b5b8a; background: #202c4e; border-radius: 8px; padding: 9px 11px; color: #f5f7ff; font: inherit; margin-bottom: 12px }
 .console-input .voice-toggle { display: flex; align-items: center; gap: 9px; margin-top: 14px }
@@ -479,9 +478,9 @@ summary { color: var(--ink); font-weight: 680 }
             <article class="review-card">
               <h3>方案思路</h3>
               <ul class="review-steps">
-                <li>从飞书消息提取查询标识，先查 ELK / Kibana，确认关键事件和日志入口。</li>
-                <li>核对只读数据、缓存与生效配置，再沿 GitLab release 入口验证触发条件。</li>
-                <li>将证据、结论和下一步回复到原飞书会话。缺少关键日志时暂停后续查询。</li>
+                <li>从飞书消息提取查询标识。已知请求 ID 时可先查 ELK / Kibana，已知订单号时也可先从生产只读库核对订单。</li>
+                <li>结合日志、只读数据、缓存和生效配置，沿 GitLab release 代码验证触发条件。</li>
+                <li>将证据、结论和下一步回复到原飞书会话。本演示走日志优先路径，日志未命中时跳过依赖查询。</li>
               </ul>
             </article>
             <article class="review-card stack-card">
@@ -495,9 +494,9 @@ summary { color: var(--ink); font-weight: 680 }
               <div class="agent-stack">
                 <h4>Agent 架构设计</h4>
                 <dl class="stack-grid">
-                  <div><dt>LangChain</dt><dd>只读工具定义和结构化入参</dd></div>
-                  <div><dt>LangGraph</dt><dd>排障 State 与条件分支</dd></div>
-                  <div><dt>RAG</dt><dd>可扩展手册和历史案例检索</dd></div>
+                  <div><dt>LangChain</dt><dd>定义日志、只读数据、配置与代码查询工具的入参与返回字段</dd></div>
+                  <div><dt>LangGraph</dt><dd>用会话、查询标识和证据维护排障状态，按证据决定继续取证或请用户补充信息</dd></div>
+                  <div><dt>RAG 扩展</dt><dd>按业务域和版本检索排障手册与脱敏工单</dd></div>
                 </dl>
               </div>
             </article>
@@ -505,9 +504,9 @@ summary { color: var(--ink); font-weight: 680 }
           <section id="luban-framework" class="review-card implementation-card" aria-labelledby="luban-framework-title">
             <h3 id="luban-framework-title">实现细节</h3>
             <dl>
-              <div><dt>入口与工具调用</dt><dd>从飞书消息提取订单号、请求 ID 或时间范围。工具设计用 LangChain 为日志、订单状态、配置和代码检查定义输入与返回字段，并在服务端校验访问权限和只读范围。</dd></div>
-              <div><dt>状态与分支</dt><dd>用 LangGraph 表达意图识别、参数提取、取证和报告回传。State 保留会话、查询标识、时间范围和已有证据。演示中日志未命中时跳过依赖查询，提示用户补充信息。命中后继续取证，并将结论回复到原会话。</dd></div>
-              <div><dt>检索与证据</dt><dd>当前排障链路通过同一请求关联日志、只读数据、配置和代码位置。可接入 RAG 按业务域和版本检索排障手册与脱敏工单，补充处置规范和历史背景。</dd></div>
+              <div><dt>入口与工具调用</dt><dd>从飞书消息识别问题类型并提取订单号、请求 ID 或时间范围，再按已有标识选择取证入口。查询生产数据库时使用只读库。</dd></div>
+              <div><dt>状态与分支</dt><dd>演示中，日志命中后继续核对数据、配置和代码。日志未命中时跳过依赖查询，向原会话说明还需要哪些信息。</dd></div>
+              <div><dt>报告与证据</dt><dd>报告将同一事件的日志、只读数据、配置和代码位置串起来。鲁班可附 Kibana Discover 链接供同事复核，网页演示展示对应的样例证据。</dd></div>
               <div><dt>验收</dt><dd>用订单状态异常、接口超时和日志未命中验证路由与参数。查看模拟链路可核对每次工具输出、跳过理由和最终回复。</dd></div>
             </dl>
           </section>
@@ -538,7 +537,7 @@ summary { color: var(--ink); font-weight: 680 }
     <div id="panel-repair" role="tabpanel" aria-labelledby="tab-repair" hidden>
       <header class="project-intro">
           <h2 id="repair-title">客户端闪退与卡顿修复 Agent</h2>
-            <p>覆盖 Android、鸿蒙和 iOS。由友盟 APM 告警触发，定位故障构建和源码，判断当前 release 是否需要修复，并交付候选补丁供人工评审。</p>
+            <p>覆盖 Android、鸿蒙和 iOS。定时从友盟 APM 拉取异常，定位故障构建和源码，判断目标 release 是否需要修复，并交付候选补丁供人工评审。</p>
           <div class="project-actions">
             <a class="btn primary" href="#repair-demo"><span class="play" aria-hidden="true"></span>打开当前演示</a>
             <a class="btn secondary" href="#repair-case">查看技术方案</a>
@@ -547,14 +546,13 @@ summary { color: var(--ink); font-weight: 680 }
 
         <section class="submission-card" aria-labelledby="submission-title">
           <div class="submission-head"><h2 id="submission-title">项目架构与本人职责</h2><span>客户端闪退与卡顿修复 Agent</span></div>
-          <p class="architecture-flow">友盟 APM <span>→</span> Jenkins 构建与符号映射 <span>→</span> 故障代码与 release 对照 <span>→</span> 候选补丁 <span>→</span> GitLab MR <span>→</span> 飞书通知与人工评审</p>
+          <p class="architecture-flow">定时拉取友盟 APM 异常 <span>→</span> Jenkins 构建与符号映射 <span>→</span> 故障代码与 release 对照 <span>→</span> 候选补丁 <span>→</span> GitLab MR <span>→</span> 飞书通知与人工评审</p>
           <dl class="submission-grid">
             <div><dt>业务场景</dt><dd>为客户端团队处理线上闪退与卡顿，定位故障版本，评估目标分支是否仍受影响。</dd></div>
             <div><dt>用户或调用规模</dt><dd>监控 Android、iOS、鸿蒙三端的闪退与卡顿，主要由 4 位客户端同事使用。</dd></div>
             <div><dt>本人职责 · 独立开发</dt><dd>独立设计并实现 Android、iOS、鸿蒙三端的巡检与修复链路，覆盖异常采集、构建映射、release 判断、候选补丁和 MR 交付。使用 AI 工具辅助开发。</dd></div>
             <div><dt>Harness · 执行规则</dt><dd>实现定时触发、按平台匹配构建及故障 commit、对照目标 release 的执行规则。确认仍受影响后才生成候选补丁、提交 MR 并通知负责人评审。</dd></div>
-            <div><dt>框架与知识检索设计</dt><dd>LangChain 对应工具接口与结构化输出，LangGraph 对应巡检 State、条件路由和交付分支。RAG 可用于补充相似故障线索。</dd></div>
-            <div><dt>运行接入</dt><dd>定时巡检从友盟 APM 拉取异常，依赖 Jenkins 的构建记录与符号制品。评审通过 GitLab MR 交接，结果通知发送到飞书。</dd></div>
+            <div><dt>运行接入</dt><dd>负责接入友盟 APM 和 Jenkins 构建制品，将生成补丁、提交 GitLab MR 和发送飞书通知串到同一条巡检链路。</dd></div>
           </dl>
         </section>
 
@@ -643,7 +641,7 @@ summary { color: var(--ink); font-weight: 680 }
               <ul class="review-steps">
                 <li>定时拉取友盟 APM 异常，用平台、版本和构建号匹配 Jenkins 制品、故障 commit 和对应证据。</li>
                 <li>用各端符号制品还原闪退堆栈，结合性能 trace 排查卡顿，然后对照该端固定的 release commit。</li>
-                <li>在目标基线上生成候选补丁，附上验证计划并提 GitLab MR，通过飞书通知客户端负责人评审。</li>
+                <li>确认目标 release 仍受影响后，在目标基线上生成候选补丁，附上验证计划并提 GitLab MR，通过飞书通知负责人评审。</li>
               </ul>
             </article>
             <article class="review-card stack-card">
@@ -657,9 +655,9 @@ summary { color: var(--ink); font-weight: 680 }
               <div class="agent-stack">
                 <h4>Agent 架构设计</h4>
                 <dl class="stack-grid">
-                  <div><dt>LangChain</dt><dd>取证工具与结构化模型输出</dd></div>
-                  <div><dt>LangGraph</dt><dd>三端巡检与交付编排</dd></div>
-                  <div><dt>RAG</dt><dd>可扩展相似故障与已评审补丁检索</dd></div>
+                  <div><dt>LangChain</dt><dd>定义 APM 查询、制品匹配、Git 读取和 MR 工具，约束诊断结果字段</dd></div>
+                  <div><dt>LangGraph</dt><dd>按构建匹配和影响判断路由，记录故障 commit、目标 commit、证据和交付状态</dd></div>
+                  <div><dt>RAG 扩展</dt><dd>按平台和异常类型检索相似故障与已评审补丁，辅助定位</dd></div>
                 </dl>
               </div>
             </article>
@@ -668,9 +666,9 @@ summary { color: var(--ink); font-weight: 680 }
             <h3 id="repair-framework-title">实现细节</h3>
             <dl>
               <div><dt>版本映射与取证</dt><dd>按平台、版本和构建号匹配 Jenkins 制品。用对应符号文件还原堆栈，在故障 commit 定位源码，再到目标 release commit 核对触发路径。闪退样例分别使用 Android R8 mapping、鸿蒙 ArkTS source map 和 iOS dSYM，卡顿样例查看各端主线程或 UI 线程采样。</dd></div>
-              <div><dt>工具与诊断输出</dt><dd>架构设计用 LangChain 定义 APM 查询、制品匹配、Git 读取和 GitLab MR 工具。模型的结构化输出包含影响判断、证据引用和补丁摘要，构建映射与 MR 编号取自工具结果。RAG 可按平台和异常类型检索历史故障和已评审补丁，为分析提供线索。修复判断以当前证据和目标 commit 为依据。</dd></div>
-              <div><dt>任务 State 与分支</dt><dd>用 LangGraph 表达故障归类、构建匹配、release 判断与交付之间的条件分支。演示可展开任务 State，查看平台、构建号、故障与目标 commit、证据文件、判断结果和 MR 编号。构建未命中、目标分支已处理和 MR 响应超时均有可运行分支。</dd></div>
-              <div><dt>验证与人工评审</dt><dd>交付候选补丁后由负责人验证并评审合并。演示中，已处理的旧包和缺少构建证据的异常均跳过提 MR；创建响应超时时，先按源分支和目标分支找已有 MR，核对到编号再通知负责人。</dd></div>
+              <div><dt>诊断与修复判断</dt><dd>先用故障 commit 和堆栈或性能采样还原现场，再用目标 commit 确认相同触发路径是否仍存在。用于评审的报告同时保留故障证据、目标基线和候选补丁。</dd></div>
+              <div><dt>演示状态与分支</dt><dd>可展开模拟任务 State，查看平台、构建号、故障与目标 commit、证据文件、判断结果和 MR 编号。构建未命中或目标 release 已处理时结束巡检，不进入 MR 交付。</dd></div>
+              <div><dt>验证与人工评审</dt><dd>交付候选补丁后由负责人验证、评审并决定是否合并。MR 创建请求超时的演示按源分支和目标分支查找已有 MR，沿用查到的编号通知负责人。</dd></div>
             </dl>
           </section>
           <section class="review-card metrics" aria-labelledby="repair-metrics-title">
@@ -698,7 +696,6 @@ summary { color: var(--ink); font-weight: 680 }
     <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
       <header class="project-intro">
           <h2 id="voice-title">AI 樊登智能体</h2>
-          <p class="project-scale">线上用户 · 日活 50 多万 · 每日调用 5 万多</p>
             <p>面向帆书线上用户的讲书语音问答。用户可文字提问，也可通过语音转成文字提问。系统结合历史讲书文稿输出文字，开启语音播报后再播放樊老师的复刻音色。</p>
           <div class="project-actions">
             <a class="btn primary" href="#voice-demo"><span class="play" aria-hidden="true"></span>打开当前演示</a>
@@ -709,18 +706,19 @@ summary { color: var(--ink); font-weight: 680 }
         <section id="voice-demo" class="section demo-section">
         <div class="case-heading">
           <div><h2>AI 樊登语音问答演示</h2></div>
-          <p>选择文字输入或样例语音转文字，查看文稿依据与文字答复。开启语音播报可试听通用普通话男声。</p>
+          <p>使用预置问答样例演示流程。可选择文字输入或试听样例语音并查看预置转写，开启播报可试听通用普通话男声。</p>
         </div>
         <div class="console">
           <div class="console-bar"><strong><span class="live-dot"></span>讲书语音问答</strong><span class="sandbox">离线样例 · 通用普通话男声</span></div>
           <div class="console-grid">
             <div class="console-input">
               <label for="voice-scenario">提问场景</label>
-              <select id="voice-scenario">
+              <select id="voice-scenario" aria-describedby="voice-sample-hint">
                 <option value="recall">读完一本书，怎样记得更久？</option>
                 <option value="notes">读书笔记很少用到，怎么改？</option>
                 <option value="unknown">未命中文稿 · 询问某本书的具体结论</option>
               </select>
+              <p id="voice-sample-hint" class="hint">改成其他问题可体验「待补资料」分支。文稿片段、文字答复和音频随样例提供。</p>
               <label for="voice-mode">输入方式</label>
               <select id="voice-mode"><option value="text">文字输入</option><option value="speech">语音转文字</option></select>
               <label for="voice-text">提问内容</label>
@@ -778,6 +776,7 @@ summary { color: var(--ink); font-weight: 680 }
           <div class="result voice-result" id="voice-result" hidden>
             <h3>文字答复</h3>
             <p id="voice-answer"></p>
+            <p id="voice-source" class="hint"></p>
             <audio id="voice-answer-audio" controls preload="metadata" aria-label="播放智能体答复" hidden></audio>
             <p class="hint voice-result-note" id="voice-audio-note" hidden>样例答复使用通用普通话男声。</p>
           </div>
@@ -812,9 +811,9 @@ summary { color: var(--ink); font-weight: 680 }
               <div class="agent-stack">
                 <h4>Agent 架构设计</h4>
                 <dl class="stack-grid">
-                  <div><dt>LangChain</dt><dd>文稿检索与带出处生成</dd></div>
-                  <div><dt>LangGraph</dt><dd>双入口、依据校验与播报</dd></div>
-                  <div><dt>RAG</dt><dd>按书名和章节召回</dd></div>
+                  <div><dt>LangChain</dt><dd>串联文稿检索与回答生成，保留回答引用的片段标识</dd></div>
+                  <div><dt>LangGraph</dt><dd>编排文字与语音入口、依据校验和可选播报，保存当轮问答状态</dd></div>
+                  <div><dt>文稿 RAG</dt><dd>按语义召回片段，按需用书名或章节筛选，为回答提供依据</dd></div>
                 </dl>
               </div>
             </article>
@@ -822,9 +821,9 @@ summary { color: var(--ink); font-weight: 680 }
           <section id="voice-framework" class="review-card implementation-card" aria-labelledby="voice-framework-title">
             <h3 id="voice-framework-title">实现细节</h3>
             <dl>
-              <div><dt>双入口与共用状态</dt><dd>文字提问和 SenseVoice 转写共用下游问答。用 LangGraph 描述双入口、意图识别、依据校验和播报的条件分支，State 可保留输入方式、问题文本、资料片段、文字答复和播报开关。</dd></div>
-              <div><dt>文稿 RAG 与回答依据</dt><dd>讲书文稿为回答提供知识来源。RAG 设计用 LangChain 组织文稿切分、检索和生成，保留书名、章节和片段 ID，按问题召回相关片段并生成带出处的文字答复。演示使用内置样例片段。</dd></div>
-              <div><dt>文字与语音分支</dt><dd>先展示文字答复，开启语音播报后才进入语音合成、OpenVoice 音色转换及客户端播放。演示未命中文稿时输出补充资料提示并跳过播报，播放失败时保留文字答复。</dd></div>
+              <div><dt>双入口</dt><dd>用户可直接输入文字，也可用 SenseVoice 将普通话提问转成文字。两种输入共用讲书问答链路。</dd></div>
+              <div><dt>文稿依据</dt><dd>讲书文稿为回答提供知识来源。演示在答复下方标出样例资料的主题和片段编号，展开「本次模拟链路」可查看对应片段。</dd></div>
+              <div><dt>文字与语音分支</dt><dd>先展示文字答复，开启语音播报后再进入语音合成、OpenVoice 音色转换及客户端播放。演示播放预置的通用男声音频。样例缺少文稿依据时提示补充资料并跳过播报，播放失败时保留文字答复。</dd></div>
               <div><dt>验收</dt><dd>分别检查转写质量、书名和章节命中、文稿能否支撑结论、文字首屏和语音首段时延。用关闭播报、无依据等场景检查分支。</dd></div>
             </dl>
           </section>
@@ -1922,10 +1921,12 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
     description.textContent = message;
   }
 
-  function showNotice(incident) {
+  function showNotice(incident, recoveredMr) {
     const message = node('div', undefined, 'chat-message');
     message.dataset.sender = 'bot';
-    message.append(node('span', '飞书 · 发送给客户端负责人'), node('p', `模拟 MR #${incident.repair.mr} 已提交评审。请复核故障证据、补丁和验证计划。`));
+    const mrLabel = `模拟 MR #${incident.repair.mr}`;
+    const delivery = recoveredMr ? `已找到 ${mrLabel}，沿用原编号。` : `${mrLabel} 已提交评审。`;
+    message.append(node('span', '飞书 · 发送给客户端负责人'), node('p', delivery + '请复核故障证据、补丁和验证计划。'));
     notice.replaceChildren(message);
     notice.hidden = false;
   }
@@ -1934,8 +1935,10 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
     const patch = incident.repair;
     const matched = Boolean(incident.faultCommit);
     const decision = patch ? 'review_required' : matched ? 'already_fixed' : 'build_not_found';
-    const title = patch ? `候选修复已提交评审 · MR #${patch.mr}`
-      : matched ? '目标 release 已处理，跳过补丁和 MR' : '未匹配到构建，等待补充制品记录';
+    let title = matched ? '目标 release 已处理，跳过补丁和 MR' : '未匹配到构建，等待补充制品记录';
+    if (patch) {
+      title = recoveredMr ? `已核对已有评审请求 · MR #${patch.mr}` : `候选修复已提交评审 · MR #${patch.mr}`;
+    }
     const facts = node('dl');
     const fields = [['故障构建', [incident.version, incident.build, incident.faultCommit].filter(Boolean).join(' · ')]];
     if (incident.evidenceKey) fields.push(['二进制 UUID', incident.evidenceKey]);
@@ -2023,9 +2026,11 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
       if (controller !== job) return;
       showResult(incident, mrTimedOut);
       if (incident.repair) {
-        showNotice(incident);
+        showNotice(incident, mrTimedOut);
         updateStatus('待人工评审', 'done');
-        detail.textContent = '已模拟提交 GitLab MR，并通知客户端负责人评审。';
+        detail.textContent = mrTimedOut
+          ? '已核对已有 GitLab MR，并通知客户端负责人评审。'
+          : '已模拟提交 GitLab MR，并通知客户端负责人评审。';
       } else if (!incident.faultCommit) {
         updateStatus('待补构建证据', 'caution');
         detail.textContent = '保留告警并等待构建映射。';
@@ -2088,6 +2093,7 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
   const result = document.getElementById('voice-result');
   const noEvidence = document.getElementById('voice-no-evidence');
   const answerText = document.getElementById('voice-answer');
+  const answerSource = document.getElementById('voice-source');
   const trace = document.getElementById('voice-trace');
   const tiles = Array.from(panel.querySelectorAll('.workflow-nodes li'));
   const runTrace = createRunTrace(document.getElementById('voice-run-inspection'), tiles);
@@ -2098,7 +2104,8 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
     recall: {
       intent: '读后复习方法',
       question: '读完一本书，很快就忘了。怎么把里面的观点记得更久？',
-      excerpt: '主动回忆与间隔复习。合上书复述一个观点，隔一天再回忆，并找一个生活场景试用。',
+      source: 'R-01 · 主动回忆与间隔复习',
+      excerpt: '合上书复述一个观点，隔一天再回忆，并找一个生活场景试用。',
       answer: '先合上书，用自己的话说出一个你记得的观点。然后想一个这周能用到它的小场景。第二天不翻书，再试着回想一遍。如果回想不起来，就回到对应段落核对。',
     },
     unknown: {
@@ -2109,7 +2116,8 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
     notes: {
       intent: '阅读笔记应用',
       question: '我记了很多读书笔记，但回头很少用到。可以怎么改？',
-      excerpt: '把笔记转成行动。从当前问题出发选一条笔记，写下具体触发场景和动作，做完再回看。',
+      source: 'R-02 · 把笔记转成行动',
+      excerpt: '从当前问题出发选一条笔记，写下具体触发场景和动作，做完再回看。',
       answer: '先挑一条与你眼下的问题有关的笔记，再把它写成一个可尝试的动作。比如，把我想减少拖延改成明早打开电脑后，先写十分钟。试过之后，补记实际发生了什么。',
     },
   };
@@ -2118,7 +2126,7 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
     { key: 'input', label: '输入问题', action: '接收提问内容', outcome: ({ question }) => question },
     { key: 'asr', label: '普通话转写', action: '展示 SenseVoice 样例转写', outcome: ({ question }) => question },
     { key: 'intent', label: '意图识别', action: '判断该问题要查找什么内容', outcome: ({ intent }) => '识别为「' + intent + '」，进入文稿召回。' },
-    { key: 'retrieve', label: '文稿召回', action: '查找与提问相关的样例文稿', outcome: ({ excerpt }) => excerpt ? '命中样例片段：' + excerpt : '本次未召回匹配的样例文稿。' },
+    { key: 'retrieve', label: '文稿召回', action: '展示样例中与提问关联的文稿', outcome: ({ source, excerpt }) => excerpt ? `${source}。${excerpt}` : '本次未召回匹配的样例文稿。' },
     { key: 'grounding', label: '依据校验', action: '核对片段能否支持回答', outcome: () => '有文稿依据，可以整理文字答复。' },
     { key: 'answer', label: '文字答复', action: '将有依据的结论输出给用户', outcome: ({ answer }) => answer },
     { key: 'tts', label: '语音合成', action: '准备通用男声的样例答复', outcome: () => '合成示例已就绪。' },
@@ -2143,6 +2151,7 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
   function clearOutput() {
     runTrace.reset();
     result.hidden = true;
+    answerSource.textContent = '';
     answerAudio.hidden = true;
     audioNote.hidden = true;
     noEvidence.hidden = true;
@@ -2196,7 +2205,10 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
       question.focus();
       return;
     }
-    const example = input === examples[name].question ? examples[name] : { question: input, intent: '自由提问', excerpt: null };
+    const stripEndPunctuation = (value) => value.replace(/[.!?。！？]+$/u, '').trimEnd();
+    const selected = examples[name];
+    const matchesSample = stripEndPunctuation(input) === stripEndPunctuation(selected.question);
+    const example = matchesSample ? { ...selected, question: input } : { question: input, intent: '自由提问', excerpt: null };
     const speechInput = mode.value === 'speech';
     const shouldSpeak = speak.checked;
     const job = new AbortController();
@@ -2236,6 +2248,7 @@ document.querySelectorAll('.workflow-map').forEach((map) => {
             noEvidence.hidden = false;
           } else {
             answerText.textContent = example.answer;
+            answerSource.textContent = '样例文稿依据 · ' + example.source;
             result.hidden = false;
           }
         }
